@@ -5,6 +5,8 @@ import { getPasteForView } from "@/lib/pastes";
 import { visitorHashFromHeaders } from "@/lib/visitor";
 import { CopyButton } from "@/components/copy-button";
 
+export const instant = false;
+
 const fmt = (d: Date) =>
   `${new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).format(d)} UTC`;
 

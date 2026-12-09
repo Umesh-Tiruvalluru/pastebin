@@ -1,36 +1,128 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Pastebin
 
-## Getting Started
+A small Next.js application for sharing text with optional time-based expiry or a maximum number of unique views.
 
-First, run the development server:
+## Features
+
+- Create text pastes from a simple web form
+- Expire a paste after 10 minutes, 1 hour, 1 day, 7 days, 30 days, or never
+- Limit access by the number of unique visitors
+- Copy paste content from the viewing page
+- Store pastes and unique view records in PostgreSQL
+- Expose health and paste API routes
+
+## Tech Stack
+
+- Next.js 16 with the App Router
+- React 19
+- PostgreSQL
+- Drizzle ORM and Drizzle Kit
+- TypeScript
+- Tailwind CSS 4
+- Zod
+
+## Prerequisites
+
+- Node.js 20 or newer
+- npm
+- A PostgreSQL database
+
+## Setup
+
+1. Install dependencies:
+
+```bash
+npm install
+```
+
+2. Create a local environment file:
+
+```bash
+cp .env.example .env
+```
+
+On Windows PowerShell, use:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+3. Configure `.env`:
+
+```dotenv
+DATABASE_URL=postgresql://user:password@localhost:5432/pastebin
+VISITOR_HASH_SALT=a-long-random-secret-used-to-hash-visitors
+```
+
+- `DATABASE_URL` is required for application queries and Drizzle migrations.
+- `VISITOR_HASH_SALT` is required to hash visitor identifiers consistently.
+
+4. Create the database schema:
+
+```bash
+npx drizzle-kit migrate
+```
+
+Alternatively, apply `drizzle/0000_init.sql` directly with your PostgreSQL tooling.
+
+5. Start the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Available Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the Next.js development server |
+| `npm run build` | Create a production build |
+| `npm run start` | Run the production build |
+| `npm run lint` | Run ESLint |
+| `npx drizzle-kit migrate` | Apply database migrations |
+| `npx drizzle-kit generate` | Generate a migration after schema changes |
+| `npx drizzle-kit studio` | Open the Drizzle database UI |
 
-## Learn More
+## API
 
-To learn more about Next.js, take a look at the following resources:
+### Create a paste
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```http
+POST /api/pastes
+Content-Type: application/json
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+{
+  "content": "Text to share",
+  "expiry": "1d",
+  "maxViews": 5
+}
+```
 
-## Deploy on Vercel
+Supported expiry values are `10m`, `1h`, `1d`, `7d`, `30d`, and `never`. `maxViews` may be a positive integer or `null` for unlimited unique views.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Retrieve a paste
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```http
+GET /api/{slug}
+```
+
+Returns paste metadata and content while recording a unique view for the current visitor.
+
+### Database health
+
+```http
+GET /api/health/db
+```
+
+## Production
+
+Build and start the application:
+
+```bash
+npm run build
+npm run start
+```
+
+In the deployment environment, provide `DATABASE_URL` and `VISITOR_HASH_SALT`, then apply the SQL migrations from `drizzle/` before starting the app.
