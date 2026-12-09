@@ -1,0 +1,178 @@
+{
+  "id": "34c65f64-0dc9-4b08-9f43-b4d8ba8f0a70",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.paste_views": {
+      "name": "paste_views",
+      "schema": "",
+      "columns": {
+        "paste_id": {
+          "name": "paste_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "visitor_hash": {
+          "name": "visitor_hash",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "first_viewed_at": {
+          "name": "first_viewed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "paste_views_paste_id_pastes_id_fk": {
+          "name": "paste_views_paste_id_pastes_id_fk",
+          "tableFrom": "paste_views",
+          "tableTo": "pastes",
+          "columnsFrom": [
+            "paste_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "paste_views_pkey": {
+          "name": "paste_views_pkey",
+          "columns": [
+            "paste_id",
+            "visitor_hash"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "paste_views_visitor_hash_length": {
+          "name": "paste_views_visitor_hash_length",
+          "value": "octet_length(\"paste_views\".\"visitor_hash\") = 32"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.pastes": {
+      "name": "pastes",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "slug": {
+          "name": "slug",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "content": {
+          "name": "content",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "max_views": {
+          "name": "max_views",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "pastes_slug_unique": {
+          "name": "pastes_slug_unique",
+          "columns": [
+            {
+              "expression": "slug",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "pastes_expires_at_idx": {
+          "name": "pastes_expires_at_idx",
+          "columns": [
+            {
+              "expression": "expires_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"pastes\".\"expires_at\" IS NOT NULL",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "pastes_content_not_empty": {
+          "name": "pastes_content_not_empty",
+          "value": "length(btrim(\"pastes\".\"content\")) > 0"
+        },
+        "pastes_content_size_limit": {
+          "name": "pastes_content_size_limit",
+          "value": "octet_length(\"pastes\".\"content\") <= 102400"
+        },
+        "pastes_max_views_positive": {
+          "name": "pastes_max_views_positive",
+          "value": "\"pastes\".\"max_views\" IS NULL OR \"pastes\".\"max_views\" > 0"
+        },
+        "pastes_expiry_after_creation": {
+          "name": "pastes_expiry_after_creation",
+          "value": "\"pastes\".\"expires_at\" IS NULL OR \"pastes\".\"expires_at\" > \"pastes\".\"created_at\""
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}
